@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>¡Nos Casamos! - Invitación de Boda</title>
+  <!-- Tipografías Google Fonts estilo Wedding -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-crema: #FAF8F5;
+      --card-blanco: #FFFFFF;
+      --arena: #D2C1AE;
+      --arena-oscuro: #B8A38C;
+      --oliva: #6B7B5E;
+      --tierra: #4A3B32;
+      --texto: #5A4E46;
+      --radio: 26px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background-color: var(--bg-crema);
+      color: var(--texto);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Pantalla de bienvenida para habilitar música en celulares */
+    #welcome-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(250, 248, 245, 0.97);
+      backdrop-filter: blur(8px);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    #welcome-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .welcome-card {
+      background: var(--card-blanco);
+      padding: 40px 30px;
+      border-radius: var(--radio);
+      box-shadow: 0 15px 40px rgba(74, 59, 50, 0.08);
+      max-width: 400px;
+      width: 100%;
+      border: 1px solid rgba(210, 193, 174, 0.4);
+    }
+
+    .script-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: 3.4rem;
+      color: var(--tierra);
+      font-weight: 400;
+      line-height: 1.1;
+    }
+
+    .serif-subtitle {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      color: var(--oliva);
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+
+    /* Contenedor principal tipo tarjeta móvil/desktop */
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 24px 18px 80px;
+    }
+
+    .card {
+      background: var(--card-blanco);
+      border-radius: var(--radio);
+      padding: 32px 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px rgba(74, 59, 50, 0.06);
+      border: 1px solid rgba(210, 193, 174, 0.35);
+      text-align: center;
+    }
+
+    /* Hero / Portada */
+    .hero-card {
+      padding: 16px 16px 32px;
+    }
+
+    .photo-frame {
+      width: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 20px rgba(74, 59, 50, 0.1);
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+      object-fit: cover;
+    }
+
+    .date-badge {
+      display: inline-block;
+      background-color: var(--bg-crema);
+      color: var(--tierra);
+      border: 1px solid var(--arena);
+      padding: 8px 20px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      letter-spacing: 1.5px;
+      margin-top: 14px;
+    }
+
+    /* Cuenta regresiva */
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .time-box {
+      background: var(--bg-crema);
+      border-radius: 18px;
+      padding: 14px 6px;
+      border: 1px solid rgba(210, 193, 174, 0.5);
+    }
+
+    .time-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      font-weight: 600;
+      color: var(--tierra);
+      display: block;
+    }
+
+    .time-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--oliva);
+    }
+
+    /* Sección Lugar y Mapa */
+    .icon-circle {
+      width: 54px;
+      height: 54px;
+      background: var(--bg-crema);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+      color: var(--oliva);
+      font-size: 1.4rem;
+      border: 1px solid var(--arena);
+    }
+
+    .map-wrapper {
+      width: 100%;
+      height: 240px;
+      border-radius: 20px;
+      overflow: hidden;
+      margin: 18px 0;
+      border: 1px solid var(--arena);
+    }
+
+    .map-wrapper iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* Botones redondeados */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background-color: var(--tierra);
+      color: #FFFFFF;
+      text-decoration: none;
+      padding: 14px 28px;
+      border-radius: 50px;
+      font-weight: 500;
+      font-size: 0.95rem;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+      width: 100%;
+      max-width: 300px;
+      margin-top: 8px;
+    }
+
+    .btn:hover {
+      background-color: var(--oliva);
+      transform: translateY(-2px);
+    }
+
+    .btn-arena {
+      background-color: var(--arena);
+      color: var(--tierra);
+      font-weight: 600;
+    }
+
+    .btn-arena:hover {
+      background-color: var(--arena-oscuro);
+      color: #FFFFFF;
+    }
+
+    /* Formulario RSVP */
+    .rsvp-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 18px;
+      text-align: left;
+    }
+
+    .rsvp-form input,
+    .rsvp-form select,
+    .rsvp-form textarea {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--arena);
+      background-color: var(--bg-crema);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.9rem;
+      color: var(--tierra);
+      outline: none;
+    }
+
+    .rsvp-form input:focus,
+    .rsvp-form select:focus,
+    .rsvp-form textarea:focus {
+      border-color: var(--oliva);
+    }
+
+    /* Botón flotante de música */
+    .music-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background-color: var(--tierra);
+      color: #FFFFFF;
+      border: 2px solid var(--arena);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+      cursor: pointer;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      transition: transform 0.2s ease;
+    }
+
+    .music-btn.playing {
+      background-color: var(--oliva);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(107, 123, 94, 0.5); }
+      70% { box-shadow: 0 0 0 12px rgba(107, 123, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(107, 123, 94, 0); }
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--arena-oscuro);
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Audio de fondo (asegúrate de tener el archivo musica.mp3 en la misma carpeta) -->
+  <audio id="bg-music" loop>
+    <source src="musica.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Botón flotante para pausar/reanudar música -->
+  <button id="music-toggle" class="music-btn" title="Música" aria-label="Controlar música">🎵</button>
+
+  <!-- Pantalla inicial de ingreso -->
+  <div id="welcome-overlay">
+    <div class="welcome-card">
+      <p class="serif-subtitle">Nuestra Boda</p>
+      <!-- EDITAR NOMBRES AQUÍ -->
+      <h1 class="script-title">Camila &amp; Mateo</h1>
+      <p style="margin: 14px 0 22px; font-size: 0.92rem;">Tenemos el honor de invitarte a compartir este día tan especial.</p>
+      <button class="btn btn-arena" onclick="enterInvitation()">Ingresar con música ✨</button>
+      <br>
+      <button onclick="enterWithoutMusic()" style="background:none; border:none; color:var(--oliva); margin-top:14px; font-size:0.82rem; cursor:pointer; text-decoration:underline;">Ingresar sin música</button>
+    </div>
+  </div>
+
+  <main class="container">
+
+    <!-- 1. PORTADA -->
+    <section class="card hero-card">
+      <div class="photo-frame">
+        <img src="foto1.jpg" alt="Foto de los novios">
+      </div>
+      <p class="serif-subtitle">¡Nos Casamos!</p>
+      <!-- EDITAR NOMBRES AQUÍ -->
+      <h1 class="script-title">Camila &amp; Mateo</h1>
+      <p style="margin-top: 10px; font-size: 0.95rem;">Con la bendición de Dios y nuestros seres queridos, queremos celebrar nuestra unión.</p>
+      <div class="date-badge">SÁBADO 16 DE ENERO DE 2027 • 19:30 HS</div>
+    </section>
+
+    <!-- 2. CUENTA REGRESIVA -->
+    <section class="card">
+      <h2 class="serif-subtitle">Falta muy poco</h2>
+      <p style="font-size: 0.9rem;">Cuenta regresiva para el gran día</p>
+      <div class="countdown-grid">
+        <div class="time-box">
+          <span class="time-number" id="days">00</span>
+          <span class="time-label">Días</span>
+        </div>
+        <div class="time-box">
+          <span class="time-number" id="hours">00</span>
+          <span class="time-label">Horas</span>
+        </div>
+        <div class="time-box">
+          <span class="time-number" id="minutes">00</span>
+          <span class="time-label">Min</span>
+        </div>
+        <div class="time-box">
+          <span class="time-number" id="seconds">00</span>
+          <span class="time-label">Seg</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. LUGAR Y GOOGLE MAPS -->
+    <section class="card">
+      <div class="icon-circle">📍</div>
+      <h2 class="serif-subtitle">Ceremonia y Recepción</h2>
+      <p style="font-weight: 600; color: var(--tierra); font-size: 1.05rem;">La Herminia Quincho</p>
+      <p style="font-size: 0.92rem; margin-top: 4px;">Pres. Bartolomé Mitre 3155, Maipú, Mendoza</p>
+      <p style="font-size: 0.9rem; color: var(--oliva); font-weight: 500; margin-top: 4px;">16 de Enero de 2027 — 19:30 hs</p>
+
+      <!-- Mapa incrustado con bordes redondeados -->
+      <div class="map-wrapper">
+        <iframe 
+          src="https://maps.google.com/maps?q=Pres.%20Bartolom%C3%A9%20Mitre%203155,%20Maip%C3%BA,%20Mendoza&t=&z=15&ie=UTF8&iwloc=&output=embed" 
+          loading="lazy" 
+          referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+      </div>
+
+      <a href="https://www.google.com/maps/search/?api=1&query=Pres.+Bartolom%C3%A9+Mitre+3155,+Maip%C3%BA,+Mendoza" target="_blank" rel="noopener" class="btn">
+        Abrir en Google Maps
+      </a>
+    </section>
+
+    <!-- 4. SEGUNDA FOTO + DRESS CODE -->
+    <section class="card" style="padding: 16px 16px 28px;">
+      <div class="photo-frame">
+        <img src="foto2.jpg" alt="Los novios bajo la pérgola">
+      </div>
+      <div class="icon-circle">🥂</div>
+      <h2 class="serif-subtitle">Código de Vestimenta</h2>
+      <p style="font-weight: 600; color: var(--tierra);">Elegante</p>
+      <p style="font-size: 0.88rem; margin-top: 6px;">Te sugerimos tonos cálidos o neutros cómodos para disfrutar al aire libre.</p>
+    </section>
+
+    <!-- 5. CONFIRMACIÓN DE ASISTENCIA (RSVP) -->
+    <section class="card">
+      <div class="icon-circle">💌</div>
+      <h2 class="serif-subtitle">Confirmación de Asistencia</h2>
+      <p style="font-size: 0.9rem;">Por favor, confírmanos tu presencia antes del 20 de diciembre.</p>
+
+      <form class="rsvp-form" onsubmit="sendWhatsApp(event)">
+        <input type="text" id="guest-name" placeholder="Tu nombre y apellido" required />
+        <select id="guest-attending" required>
+          <option value="¡Sí, allí estaré!">✅ ¡Sí, confirmo mi asistencia!</option>
+          <option value="Lamentablemente no podré asistir">❌ No podré asistir</option>
+        </select>
+        <input type="number" id="guest-count" min="1" max="10" placeholder="Cantidad de personas (ej: 2)" required />
+        <textarea id="guest-notes" rows="2" placeholder="¿Alguna restricción alimentaria o canción que no puede faltar?"></textarea>
+        <button type="submit" class="btn" style="max-width: 100%;">Confirmar por WhatsApp</button>
+      </form>
+    </section>
+
+    <footer>
+      <p>¡Te esperamos para celebrar juntos!</p>
+    </footer>
+
+  </main>
+
+  <script>
+    // 1. CONFIGURACIÓN DE WHATSAPP (EDITAR CON EL NÚMERO REAL SIN '+' NI ESPACIOS, EJ: 5492611234567)
+    const WHATSAPP_NUMBER = "5492610000000";
+
+    // 2. CONTROL DE MÚSICA
+    const audio = document.getElementById('bg-music');
+    const musicBtn = document.getElementById('music-toggle');
+    const overlay = document.getElementById('welcome-overlay');
+
+    function enterInvitation() {
+      overlay.classList.add('hidden');
+      audio.play().then(() => {
+        musicBtn.classList.add('playing');
+        musicBtn.textContent = '⏸️';
+      }).catch(() => {
+        musicBtn.textContent = '▶️';
+      });
+    }
+
+    function enterWithoutMusic() {
+      overlay.classList.add('hidden');
+      musicBtn.textContent = '▶️';
+    }
+
+    musicBtn.addEventListener('click', () => {
+      if (audio.paused) {
+        audio.play();
+        musicBtn.classList.add('playing');
+        musicBtn.textContent = '⏸️';
+      } else {
+        audio.pause();
+        musicBtn.classList.remove('playing');
+        musicBtn.textContent = '▶️';
+      }
+    });
+
+    // 3. CUENTA REGRESIVA AL 16 DE ENERO DE 2027 A LAS 19:30 HS (ARGENTINA UTC-3)
+    const weddingDate = new Date("2027-01-16T19:30:00-03:00").getTime();
+
+    function updateCountdown() {
+      const now = new Date().getTime();
+      const distance = weddingDate - now;
+
+      if (distance <= 0) {
+        document.getElementById("days").textContent = "00";
+        document.getElementById("hours").textContent = "00";
+        document.getElementById("minutes").textContent = "00";
+        document.getElementById("seconds").textContent = "00";
+        return;
+      }
+
+      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+      document.getElementById("days").textContent = String(days).padStart(2, '0');
+      document.getElementById("hours").textContent = String(hours).padStart(2, '0');
+      document.getElementById("minutes").textContent = String(minutes).padStart(2, '0');
+      document.getElementById("seconds").textContent = String(seconds).padStart(2, '0');
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // 4. ENVÍO DE CONFIRMACIÓN POR WHATSAPP
+    function sendWhatsApp(e) {
+      e.preventDefault();
+      const name = document.getElementById('guest-name').value.trim();
+      const attending = document.getElementById('guest-attending').value;
+      const count = document.getElementById('guest-count').value;
+      const notes = document.getElementById('guest-notes').value.trim();
+
+      let message = `¡Hola! Soy *${name}*.\nConfirmación de boda (16/01/2027): *${attending}*\nCantidad de personas: *${count}*`;
+      if (notes) {
+        message += `\nNotas / Canción sugerida: ${notes}`;
+      }
+
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+      window.open(url, '_blank');
+    }
+  </script>
+</body>
+</html>
