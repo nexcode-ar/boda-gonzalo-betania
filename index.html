@@ -481,22 +481,45 @@
     updateCountdown();
     setInterval(updateCountdown, 1000);
 
-    // 4. ENVÍO DE CONFIRMACIÓN POR WHATSAPP
-    function sendWhatsApp(e) {
-      e.preventDefault();
-      const name = document.getElementById('guest-name').value.trim();
-      const attending = document.getElementById('guest-attending').value;
-      const count = document.getElementById('guest-count').value;
-      const notes = document.getElementById('guest-notes').value.trim();
 
-      let message = `¡Hola! Soy *${name}*.\nConfirmación de boda (16/01/2027): *${attending}*\nCantidad de personas: *${count}*`;
-      if (notes) {
-        message += `\nNotas / Canción sugerida: ${notes}`;
-      }
+  // 4. GUARDAR EN GOOGLE SHEETS Y ENVIAR POR WHATSAPP
+  const GOOGLE_SCRIPT_URL = "PEGA_AQUI_TU_URL_DE_APLICACION_WEB";
 
-      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-      window.open(url, '_blank');
+function sendWhatsApp(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type="submit"]');
+  const originalText = btn.textContent;
+  btn.textContent = "Registrando...";
+  btn.disabled = true;
+
+  const name = document.getElementById('guest-name').value.trim();
+  const attending = document.getElementById('guest-attending').value;
+  const count = document.getElementById('guest-count').value;
+  const notes = document.getElementById('guest-notes').value.trim();
+
+  fetch(GOOGLE_SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      nombre: name,
+      asistencia: attending,
+      cantidad: count,
+      notas: notes
+    })
+  }).finally(() => {
+    btn.textContent = originalText;
+    btn.disabled = false;
+
+    let message = `¡Hola! Soy *${name}*.\nConfirmación boda Gonzalo & Betania (16/01/2027): *${attending}*\nCantidad de personas: *${count}*`;
+    if (notes) {
+      message += `\nNotas / Canción sugerida: ${notes}`;
     }
+
+    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    window.open(url, '_blank');
+  });
+}
   </script>
 </body>
 </html>
