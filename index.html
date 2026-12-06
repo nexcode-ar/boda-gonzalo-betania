@@ -3,7 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>¡Nos Casamos! - Invitación de Boda</title>
+  <title>Gonzalo &amp; Betania • ¡Nos Casamos!</title>
+
+  <!-- Vista previa profesional al compartir en WhatsApp y redes -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Gonzalo & Betania • ¡Nos Casamos!" />
+  <meta property="og:description" content="Sábado 16 de Enero de 2027 • 19:30 hs | Maipú, Mendoza. ¡Te esperamos para celebrar juntos!" />
+  <meta property="og:url" content="https://nexcode-ar.github.io/boda-gonzalo-betania/" />
+  <meta property="og:image" content="https://nexcode-ar.github.io/boda-gonzalo-betania/foto1.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+
   <!-- Tipografías Google Fonts estilo Wedding -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -271,6 +280,17 @@
       border-color: var(--oliva);
     }
 
+    .rsvp-closed-box {
+      display: none;
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 16px;
+      background: var(--bg-crema);
+      border: 1px solid var(--arena);
+      color: var(--tierra);
+      font-size: 0.9rem;
+    }
+
     /* Botón flotante de música */
     .music-btn {
       position: fixed;
@@ -401,7 +421,6 @@
       </div>
       <div class="icon-circle">📖</div>
       <h2 class="serif-subtitle">ECLESIASTÉS 4:9-12 (NVI)</h2> 
-      <!--<p style="font-weight: 600; color: var(--tierra);">Elegante</p>-->
       <p style="font-size: 0.88rem; margin-top: 6px;">Mejor son dos que uno, porque obtienen más fruto de su esfuerzo. Si caen, el uno levanta al otro. ¡Ay del que cae y no tiene quien lo levante! Si dos se acuestan juntos, entrarán en calor; uno solo ¿cómo va a calentarse? Uno solo puede ser vencido, pero dos pueden resistir. ¡La cuerda de tres hilos no se rompe fácilmente!</p>
     </section>
 
@@ -409,7 +428,7 @@
     <section class="card">
       <div class="icon-circle">💌</div>
       <h2 class="serif-subtitle">Confirmación de Asistencia</h2>
-      <p style="font-size: 0.9rem;">Por favor, confírmanos tu presencia antes del 20 de diciembre.</p>
+      <p id="rsvp-subtitle" style="font-size: 0.9rem;">Por favor, confírmanos tu presencia antes del 6 de enero.</p>
 
       <form class="rsvp-form" onsubmit="sendWhatsApp(event)">
         <input type="text" id="guest-name" placeholder="Tu nombre y apellido" required />
@@ -421,6 +440,10 @@
         <textarea id="guest-notes" rows="2" placeholder="¿Alguna restricción alimentaria o canción que no puede faltar?"></textarea>
         <button type="submit" class="btn" style="max-width: 100%;">Confirmar por WhatsApp</button>
       </form>
+
+      <div id="rsvp-closed-msg" class="rsvp-closed-box">
+        El plazo para confirmar asistencia por WhatsApp finalizó el <strong>6 de enero de 2027</strong>. Si necesitas consultar algo, comunícate directamente con Gonzalo o Betania.
+      </div>
     </section>
 
     <footer>
@@ -430,7 +453,7 @@
   </main>
 
   <script>
-    // 1. CONFIGURACIÓN DE WHATSAPP (EDITAR CON EL NÚMERO REAL SIN '+' NI ESPACIOS, EJ: 5492611234567)
+    // 1. CONFIGURACIÓN DE WHATSAPP
     const WHATSAPP_NUMBER = "5492613355567";
 
     // 2. CONTROL DE MÚSICA Y ANIMACIÓN DE BLOQUES
@@ -512,45 +535,75 @@
     updateCountdown();
     setInterval(updateCountdown, 1000);
 
+    // 4. GUARDAR EN GOOGLE SHEETS Y ENVIAR POR WHATSAPP (INHABILITADO DESDE 06/01/2027)
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxsAonH8A0q32liKlpWHC6TJfEJ48UE1COjMWsIA2R6b7DD7swa9SuCiFc9o8j64N93/exec";
+    const RSVP_DEADLINE = new Date("2027-01-06T00:00:00-03:00").getTime();
 
-  // 4. GUARDAR EN GOOGLE SHEETS Y ENVIAR POR WHATSAPP
-  const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxsAonH8A0q32liKlpWHC6TJfEJ48UE1COjMWsIA2R6b7DD7swa9SuCiFc9o8j64N93/exec";
-
-function sendWhatsApp(e) {
-  e.preventDefault();
-  const btn = e.target.querySelector('button[type="submit"]');
-  const originalText = btn.textContent;
-  btn.textContent = "Registrando...";
-  btn.disabled = true;
-
-  const name = document.getElementById('guest-name').value.trim();
-  const attending = document.getElementById('guest-attending').value;
-  const count = document.getElementById('guest-count').value;
-  const notes = document.getElementById('guest-notes').value.trim();
-
-  fetch(GOOGLE_SCRIPT_URL, {
-    method: "POST",
-    mode: "no-cors",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      nombre: name,
-      asistencia: attending,
-      cantidad: count,
-      notas: notes
-    })
-  }).finally(() => {
-    btn.textContent = originalText;
-    btn.disabled = false;
-
-    let message = `¡Hola! Soy *${name}*.\nConfirmación boda Gonzalo & Betania (16/01/2027): *${attending}*\nCantidad de personas: *${count}*`;
-    if (notes) {
-      message += `\nNotas / Canción sugerida: ${notes}`;
+    function isRsvpClosed() {
+      return new Date().getTime() >= RSVP_DEADLINE;
     }
 
-    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-    window.open(url, '_blank');
-  });
-}
+    function updateRsvpState() {
+      const form = document.querySelector('.rsvp-form');
+      const closedMsg = document.getElementById('rsvp-closed-msg');
+      const subtitle = document.getElementById('rsvp-subtitle');
+      if (!form || !closedMsg) return;
+
+      if (isRsvpClosed()) {
+        form.style.display = 'none';
+        closedMsg.style.display = 'block';
+        if (subtitle) subtitle.style.display = 'none';
+      } else {
+        form.style.display = 'flex';
+        closedMsg.style.display = 'none';
+        if (subtitle) subtitle.style.display = 'block';
+      }
+    }
+
+    updateRsvpState();
+    setInterval(updateRsvpState, 60000);
+
+    function sendWhatsApp(e) {
+      e.preventDefault();
+
+      if (isRsvpClosed()) {
+        updateRsvpState();
+        return;
+      }
+
+      const btn = e.target.querySelector('button[type="submit"]');
+      const originalText = btn.textContent;
+      btn.textContent = "Registrando...";
+      btn.disabled = true;
+
+      const name = document.getElementById('guest-name').value.trim();
+      const attending = document.getElementById('guest-attending').value;
+      const count = document.getElementById('guest-count').value;
+      const notes = document.getElementById('guest-notes').value.trim();
+
+      fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          nombre: name,
+          asistencia: attending,
+          cantidad: count,
+          notas: notes
+        })
+      }).finally(() => {
+        btn.textContent = originalText;
+        btn.disabled = false;
+
+        let message = `¡Hola! Soy *${name}*.\nConfirmación boda Gonzalo & Betania (16/01/2027): *${attending}*\nCantidad de personas: *${count}*`;
+        if (notes) {
+          message += `\nNotas / Canción sugerida: ${notes}`;
+        }
+
+        const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+        window.open(url, '_blank');
+      });
+    }
   </script>
 </body>
 </html>
