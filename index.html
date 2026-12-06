@@ -97,6 +97,19 @@
       box-shadow: 0 10px 30px rgba(74, 59, 50, 0.06);
       border: 1px solid rgba(210, 193, 174, 0.35);
       text-align: center;
+      /* Efecto inicial difuminado */
+      opacity: 0;
+      filter: blur(8px);
+      transform: translateY(28px);
+      transition: opacity 0.9s ease-out, filter 0.9s ease-out, transform 0.9s ease-out;
+      will-change: opacity, filter, transform;
+    }
+
+    /* Estado visible cuando el bloque entra en pantalla */
+    .card.visible {
+      opacity: 1;
+      filter: blur(0);
+      transform: translateY(0);
     }
 
     /* Hero / Portada */
@@ -386,9 +399,9 @@
       <div class="photo-frame">
         <img src="foto2.jpg" alt="Los novios bajo la pérgola">
       </div>
-      <div class="icon-circle">🥂</div>
-      <h2 class="serif-subtitle">Código de Vestimenta</h2>
-      <p style="font-weight: 600; color: var(--tierra);">Elegante</p>
+      <div class="icon-circle">📖</div>
+      <h2 class="serif-subtitle">ECLESIASTÉS 4:9-12 (NVI)</h2> 
+      <!--<p style="font-weight: 600; color: var(--tierra);">Elegante</p>-->
       <p style="font-size: 0.88rem; margin-top: 6px;">Mejor son dos que uno, porque obtienen más fruto de su esfuerzo. Si caen, el uno levanta al otro. ¡Ay del que cae y no tiene quien lo levante! Si dos se acuestan juntos, entrarán en calor; uno solo ¿cómo va a calentarse? Uno solo puede ser vencido, pero dos pueden resistir. ¡La cuerda de tres hilos no se rompe fácilmente!</p>
     </section>
 
@@ -420,13 +433,30 @@
     // 1. CONFIGURACIÓN DE WHATSAPP (EDITAR CON EL NÚMERO REAL SIN '+' NI ESPACIOS, EJ: 5492611234567)
     const WHATSAPP_NUMBER = "5493513111822";
 
-    // 2. CONTROL DE MÚSICA
+    // 2. CONTROL DE MÚSICA Y ANIMACIÓN DE BLOQUES
     const audio = document.getElementById('bg-music');
     const musicBtn = document.getElementById('music-toggle');
     const overlay = document.getElementById('welcome-overlay');
 
+    function startScrollAnimations() {
+      const cards = document.querySelectorAll('.card');
+      const observer = new IntersectionObserver((entries, obs) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, {
+        threshold: 0.15
+      });
+
+      cards.forEach(card => observer.observe(card));
+    }
+
     function enterInvitation() {
       overlay.classList.add('hidden');
+      startScrollAnimations();
       audio.play().then(() => {
         musicBtn.classList.add('playing');
         musicBtn.textContent = '⏸️';
@@ -437,6 +467,7 @@
 
     function enterWithoutMusic() {
       overlay.classList.add('hidden');
+      startScrollAnimations();
       musicBtn.textContent = '▶️';
     }
 
